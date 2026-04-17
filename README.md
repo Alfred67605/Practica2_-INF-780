@@ -1,110 +1,155 @@
-# Practica 1 INF-780 - Books API
+# Books API - Seguimiento de Libros Leídos
 
-API REST para la gestion y seguimiento de libros leidos. Este proyecto ha sido desarrollado utilizando el framework NestJS, TypeORM para la persistencia de datos y PostgreSQL como motor de base de datos. La API cumple con los estandares de diseño RESTful y se encuentra totalmente documentada mediante Swagger/OpenAPI.
+API RESTful para el seguimiento de libros leídos, desarrollada con NestJS, TypeORM y PostgreSQL.
 
-## Descripcion del Proyecto
+## Tecnologías
 
-El proposito de esta aplicacion es permitir a los usuarios gestionar un catalogo de libros leidos, permitiendo registrar informacion relevante como el titulo, autor, fecha de lectura y estado de conclusion del libro. 
+- NestJS 11
+- TypeORM
+- PostgreSQL
+- Swagger/OpenAPI
+- Jest + Supertest (pruebas unitarias y E2E)
 
-### Caracteristicas Principales
-- Implementacion de operaciones CRUD completas.
-- Validacion de datos de entrada mediante DTOs (Data Transfer Objects) y decoradores.
-- Manejo de excepciones y errores (ej. 404 Not Found para registros inexistentes).
-- Documentacion automatica detallada.
-- Suite de pruebas automatizadas con alta cobertura de codigo.
+## Requisitos Previos
 
-## Estructura del Proyecto
+- Node.js >= 18
+- PostgreSQL >= 14
+- npm
 
-El repositorio sigue una estructura clara y modular:
+## Instalación
 
-- `src/` : Codigo fuente de la aplicacion.
-  - `books/` : Modulo principal de libros.
-    - `dto/` : Objetos de transferencia de datos con reglas de validacion.
-    - `entities/` : Definicion de la estructura de la base de datos (TypeORM).
-    - `books.service.ts` : Logica de negocio y acceso a datos.
-    - `books.controller.ts` : Definicion de rutas y manejo de peticiones HTTP.
-- `test/` : Pruebas de integracion e2e (end-to-end).
+```bash
+npm install
+```
 
-## Instrucciones de Instalacion
+## Configuración de Base de Datos
 
-Para poner en marcha el proyecto localmente, siga estos pasos:
+### Base de datos de desarrollo
 
-1. **Clonar el repositorio**:
-   ```bash
-   git clone https://github.com/Alfred67605/Practica1_-INF-780.git
-   cd Practica1_-INF-780
-   ```
+Crear la base de datos `books_api`:
 
-2. **Instalar dependencias**:
-   ```bash
-   npm install
-   ```
+```bash
+createdb -U postgres books_api
+```
 
-3. **Configuracion de la Base de Datos**:
-   Asegurese de tener instalado PostgreSQL y cree una base de datos denominada `books_api`. Por defecto, el proyecto utiliza las siguientes credenciales (modificables en `src/app.module.ts`):
-   - Host: localhost
-   - Puerto: 5432
-   - Usuario: postgres
-   - Contrasena: postgres
-   - Base de Datos: books_api
+Crear el archivo `.env` en la raíz del proyecto:
 
-## Como Ejecutar la Aplicacion
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+DB_DATABASE=books_api
+```
 
-Una vez configurada la base de datos, puede iniciar el servidor:
+### Base de datos de pruebas E2E
+
+Crear la base de datos `books_test`:
+
+```bash
+createdb -U postgres books_test
+```
+
+Crear el archivo `.env.test` en la raíz del proyecto:
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+DB_DATABASE=books_test
+```
+
+## Ejecución
 
 ```bash
 # Modo desarrollo
 npm run start:dev
 
-# Modo produccion
-npm run build
+# Modo producción
 npm run start:prod
 ```
 
-La aplicacion iniciara por defecto en el puerto 3000: `http://localhost:3000`
+## Documentación API (Swagger)
 
-## Documentacion Swagger (URL)
+Disponible en: `http://localhost:3000/api`
 
-La documentacion completa de los endpoints, incluyendo modelos de datos y ejemplos de peticiones, esta disponible en la siguiente URL una vez iniciada la aplicacion:
+## Endpoints
 
-**http://localhost:3000/api/docs**
+| Método | Ruta             | Descripción                               |
+|--------|------------------|-------------------------------------------|
+| POST   | /books           | Crear un nuevo registro de libro leído    |
+| GET    | /books           | Listar todos los libros leídos            |
+| GET    | /books/stats     | Obtener estadísticas de lectura           |
+| GET    | /books/completed | Listar libros completados                 |
+| GET    | /books/:id       | Obtener un libro por su UUID              |
+| PATCH  | /books/:id       | Actualizar parcialmente un libro          |
+| DELETE | /books/:id       | Eliminar un registro de libro             |
 
-## Como Ejecutar las Pruebas
+## Pruebas
 
-Se han implementado dos niveles de pruebas para garantizar la calidad del software:
+### Pruebas unitarias
 
-1. **Pruebas Unitarias**: Verifican la logica de negocio de forma aislada (Services y Controllers).
-   ```bash
-   npm run test
-   ```
+```bash
+npm test
+```
 
-2. **Pruebas de Integracion (E2E)**: Verifican el flujo completo desde la peticion HTTP hasta la respuesta en base de datos.
-   ```bash
-   npm run test:e2e
-   ```
+### Pruebas unitarias con cobertura
 
-3. **Generacion de Cobertura**: Genera un reporte detallado del codigo cubierto.
-   ```bash
-   npm run test:cov
-   ```
+```bash
+npm run test:cov
+```
 
-## Cobertura de Pruebas
+### Pruebas E2E
 
-El proyecto mantiene altos estandares de calidad, superando los requisitos de cobertura solicitados:
+```bash
+npm run test:e2e
+```
 
-- **Cobertura de Lineas**: 100%
-- **Cobertura de Funciones**: 100%
-- **Cobertura de Sentencias**: 100%
+## Estructura del Proyecto
 
-Esta cobertura asegura que todos los servicios y controladores han sido validados mediante pruebas automatizadas, cubriendo tanto casos de exito como manejo de errores detallados.
+```
+books-api/
+├── src/
+│   ├── books/
+│   │   ├── dto/
+│   │   │   ├── create-book.dto.ts
+│   │   │   └── update-book.dto.ts
+│   │   ├── entities/
+│   │   │   └── book.entity.ts
+│   │   ├── books.controller.ts
+│   │   ├── books.controller.spec.ts
+│   │   ├── books.module.ts
+│   │   ├── books.service.ts
+│   │   └── books.service.spec.ts
+│   ├── app.module.ts
+│   └── main.ts
+├── test/
+│   ├── books.e2e-spec.ts
+│   └── jest-e2e.json
+├── .env
+├── .env.test
+├── package.json
+└── tsconfig.json
+```
 
-## Endpoints de la API
+## Pruebas E2E - Casos de Prueba
 
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| POST | /books | Registra un nuevo libro completo. |
-| GET | /books | Retorna la lista de todos los libros registrados. |
-| GET | /books/completed | Retorna unicamente los libros marcados como terminados. |
-| GET | /books/:id | Busca y retorna un libro por su ID unico decimal. |
-| PATCH | /books/:id | Actualiza parcialmente los datos de un libro existente. |
-| DELETE | /books/:id | Elimina permanentemente un libro del sistema. |
+| #  | Endpoint         | Caso de Prueba                                                     |
+|----|------------------|--------------------------------------------------------------------|
+| 1  | POST /books      | Crear libro con datos validos -> 201                               |
+| 2  | POST /books      | Crear libro sin titulo (campo obligatorio) -> 400                  |
+| 3  | POST /books      | Crear libro sin autor (campo obligatorio) -> 400                   |
+| 4  | POST /books      | Crear libro con numero de paginas negativo -> 400                  |
+| 5  | GET /books       | Listar todos los libros cuando existen registros -> 200            |
+| 6  | GET /books       | Listar libros cuando no hay registros -> 200 (array vacio)         |
+| 7  | GET /books/:id   | Obtener libro existente por ID -> 200                              |
+| 8  | GET /books/:id   | Obtener libro con UUID inexistente -> 404                          |
+| 9  | GET /books/:id   | Obtener libro con UUID invalido (formato incorrecto) -> 400        |
+| 10 | PATCH /books/:id | Actualizar titulo de un libro existente -> 200                     |
+| 11 | PATCH /books/:id | Actualizar libro con UUID inexistente -> 404                       |
+| 12 | PATCH /books/:id | Actualizar con datos invalidos (paginas negativas) -> 400          |
+| 13 | DELETE /books/:id| Eliminar libro existente -> 200                                    |
+| 14 | DELETE /books/:id| Eliminar libro con UUID inexistente -> 404                         |
+| 15 | Flujo completo   | Crear -> Leer -> Actualizar -> Verificar cambio -> Eliminar -> 404 |
+| 16 | GET /books/stats | Obtener estadisticas de lectura -> 200                             |

@@ -9,9 +9,10 @@ describe('BooksController', () => {
   let service: BooksService;
 
   const mockBook = {
-    id: 1,
+    id: '550e8400-e29b-41d4-a716-446655440000',
     title: 'Test Book',
     author: 'Test Author',
+    pages: 300,
     readDate: new Date('2023-01-01'),
     completed: false,
   };
@@ -23,6 +24,7 @@ describe('BooksController', () => {
     findOne: jest.fn().mockResolvedValue(mockBook),
     update: jest.fn().mockResolvedValue(mockBook),
     remove: jest.fn().mockResolvedValue(undefined),
+    getStats: jest.fn().mockResolvedValue({ total: 1, completed: 0, pending: 1 }),
   };
 
   beforeEach(async () => {
@@ -45,7 +47,7 @@ describe('BooksController', () => {
   });
 
   it('should create a book', async () => {
-    const dto: CreateBookDto = { title: 'Test', author: 'Author', readDate: '2023-01-01' };
+    const dto: CreateBookDto = { title: 'Test', author: 'Author', pages: 300, readDate: '2023-01-01' };
     expect(await controller.create(dto)).toEqual(mockBook);
     expect(service.create).toHaveBeenCalledWith(dto);
   });
@@ -61,18 +63,23 @@ describe('BooksController', () => {
   });
 
   it('should find one book', async () => {
-    expect(await controller.findOne(1)).toEqual(mockBook);
-    expect(service.findOne).toHaveBeenCalledWith(1);
+    expect(await controller.findOne('550e8400-e29b-41d4-a716-446655440000')).toEqual(mockBook);
+    expect(service.findOne).toHaveBeenCalledWith('550e8400-e29b-41d4-a716-446655440000');
   });
 
   it('should update a book', async () => {
     const dto: UpdateBookDto = { title: 'Updated' };
-    expect(await controller.update(1, dto)).toEqual(mockBook);
-    expect(service.update).toHaveBeenCalledWith(1, dto);
+    expect(await controller.update('550e8400-e29b-41d4-a716-446655440000', dto)).toEqual(mockBook);
+    expect(service.update).toHaveBeenCalledWith('550e8400-e29b-41d4-a716-446655440000', dto);
   });
 
   it('should remove a book', async () => {
-    expect(await controller.remove(1)).toBeUndefined();
-    expect(service.remove).toHaveBeenCalledWith(1);
+    expect(await controller.remove('550e8400-e29b-41d4-a716-446655440000')).toBeUndefined();
+    expect(service.remove).toHaveBeenCalledWith('550e8400-e29b-41d4-a716-446655440000');
+  });
+
+  it('should get stats', async () => {
+    expect(await controller.getStats()).toEqual({ total: 1, completed: 0, pending: 1 });
+    expect(service.getStats).toHaveBeenCalled();
   });
 });

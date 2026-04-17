@@ -30,7 +30,7 @@ export class BooksService {
     return await this.booksRepository.find({ where: { completed: true } });
   }
 
-  async findOne(id: number): Promise<Book> {
+  async findOne(id: string): Promise<Book> {
     const book = await this.booksRepository.findOne({ where: { id } });
     if (!book) {
       throw new NotFoundException(`Book with ID ${id} not found`);
@@ -38,14 +38,24 @@ export class BooksService {
     return book;
   }
 
-  async update(id: number, updateBookDto: UpdateBookDto): Promise<Book> {
+  async update(id: string, updateBookDto: UpdateBookDto): Promise<Book> {
     const book = await this.findOne(id);
     this.booksRepository.merge(book, updateBookDto);
     return await this.booksRepository.save(book);
   }
 
-  async remove(id: number): Promise<void> {
+  async remove(id: string): Promise<void> {
     const book = await this.findOne(id);
     await this.booksRepository.remove(book);
+  }
+
+  async getStats() {
+    const total = await this.booksRepository.count();
+    const completed = await this.booksRepository.count({ where: { completed: true } });
+    return {
+      total,
+      completed,
+      pending: total - completed,
+    };
   }
 }

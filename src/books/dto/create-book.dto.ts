@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsBoolean, IsDateString, IsOptional } from 'class-validator';
+import { IsString, IsNotEmpty, IsBoolean, IsDateString, IsOptional, IsInt, Min } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateBookDto {
@@ -11,6 +11,11 @@ export class CreateBookDto {
   @IsString()
   @IsNotEmpty()
   author: string;
+
+  @ApiProperty({ example: 450, description: 'Number of pages in the book' })
+  @IsInt()
+  @Min(0)
+  pages: number;
 
   @ApiProperty({ example: '2021-01-01', description: 'Date the book was read' })
   @IsDateString()
